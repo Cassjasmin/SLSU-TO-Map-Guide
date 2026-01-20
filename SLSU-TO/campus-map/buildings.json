@@ -1,0 +1,134 @@
+[
+  {
+    "name": "Main Gate",
+    "lat": 10.250996,
+    "lng": 124.984983,
+    "info": "Main entrance"
+  },
+  {
+    "name": "Admin Building",
+    "lat": 10.250775,
+    "lng": 124.984415,
+    "info": "Registar, Cashier, FHE, OSAS, Clinic, MIS"
+  },
+  {
+    "name": "Guard House",
+    "lat": 10.251050,
+    "lng": 124.984857,
+    "info": "Guard House"
+  },
+  {
+    "name": "Athena Dormitory",
+    "lat": 10.251314425682082,
+    "lng": 124.98482523292454,
+    "info": "Girls Dormitory"
+  },
+   {
+    "name": "Venus Dormitory",
+    "lat": 10.251597349117493,
+    "lng": 124.98490090628893,
+    "info": "Girls Dormitory"
+  },
+  {
+    "name": "Presidential Cottage",
+    "lat": 10.251814390149681,
+    "lng": 124.98488297112995,
+    "info": "Visitors Cottage"
+  },
+  {
+    "name": "Boys Dormitory",
+    "lat": 10.251057,
+    "lng": 124.983900,
+    "info": "Boys Dormitory"
+  },
+  {
+    "name": "Educ Building",
+    "lat": 10.250511,
+    "lng": 124.984218,
+    "info": "Educ Building"
+  },
+  {
+    "name": "SLSU-CTE Science and Math Building",
+    "lat": 10.250128,
+    "lng": 124.984381,
+    "info": "Science and Math Office, and Science Laboratories"
+  },
+  {
+    "name": "Venus Dormitory",
+    "lat": 10.251597349117493,
+    "lng": 124.98490090628893,
+    "info": "Girls Dormitory"
+  },
+  {
+    "name": "SLSU Library",
+    "lat": 10.249707,
+    "lng": 124.983487,
+    "info": "SLSU Library, and EVR"
+  },
+  {
+    "name": "SLSU-CTE Human Kinetics Building",
+    "lat": 10.249567,
+    "lng": 124.983643,
+    "info": "Educ Building"
+  },
+  {
+    "name": "SLSU Multipurpose CoveredCourt",
+    "lat": 10.249244936475943,
+    "lng": 124.9837150221364,
+    "info": "Covered Court"
+  },
+  {
+    "name": "SLSU-CTE ICT Building",
+    "lat": 10.249017947209442,
+    "lng": 124.9823578243998,
+    "info": "ICT Building"
+  },
+  {
+    "name": "SLSU Open Field",
+    "lat": 10.248793,
+    "lng": 124.983034,
+    "info": "Field"
+  },
+  {
+    "name": "SLSU-CTE Academic Building",
+    "lat": 10.248633,
+    "lng": 124.982863,
+    "info": "SocPhil1, SocPhil2, Humanities, BEED Office"
+  },
+  {
+    "name": "SLSU Laboratory Highschool",
+    "lat": 10.248393,
+    "lng": 124.983023,
+    "info": "Laboratory Highschool Rooms"
+  },
+  {
+    "name": "Canteen",
+    "lat": 10.248419,
+    "lng": 124.983778,
+    "info": "Canteen"
+  },
+  {
+    "name": "Bargo",
+    "lat": 10.248444,
+    "lng": 124.983753,
+    "info": "Uniform, P.E, ID Lace, Records"
+  },
+  {
+    "name": "SLSU-CTE BSBA Building",
+    "lat": 10.248697,
+    "lng": 124.983785,
+    "info": "BSBA Building"
+  },
+  {
+    "name": "The Backyard",
+    "lat": 10.2491708,
+    "lng": 124.9842339,
+    "info": "Food Place"
+  },
+  {
+    "name": "SLSU-CTE Arts Building",
+    "lat": 10.249837,
+    "lng": 124.984535,
+    "info": "Arts Building"
+  }
+]     

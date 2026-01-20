@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>SLSU Tomas Oppus Campus Map</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1e88e5">
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+<style>
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    background: #f4f6f9;
+  }
+
+  #app {
+    display: flex;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  /* SIDEBAR */
+  #sidebar {
+    width: 320px;
+    background: #fff;
+    box-shadow: 2px 0 14px rgba(0,0,0,.08);
+    display: flex;
+    flex-direction: column;
+    z-index: 5;
+  }
+
+  #brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px;
+    border-bottom: 1px solid #eee;
+  }
+
+  #brand img {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+  }
+
+  #brand b { font-size: 14px; }
+  #brand span { font-size: 12px; color: #666; }
+
+  #searchBox {
+    padding: 10px 14px;
+    display: flex;
+    gap: 8px;
+  }
+
+  #searchBox input {
+    flex: 1;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+  }
+
+  #searchBox button {
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 0;
+    background: #1e88e5;
+    color: #fff;
+    cursor: pointer;
+  }
+
+  #actions {
+    padding: 0 14px 10px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  #actions button {
+    flex: 1;
+    min-width: 95px;
+    padding: 10px;
+    border-radius: 10px;
+    border: 0;
+    background: #e3f2fd;
+    cursor: pointer;
+  }
+
+  #list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 14px 14px;
+  }
+
+  .place {
+    background: #f7f8fb;
+    border: 1px solid #eef0f5;
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: .15s;
+  }
+
+  .place:hover {
+    background: #eef3ff;
+    transform: translateY(-1px);
+  }
+
+  .place b {
+    display: block;
+    font-size: 14px;
+    margin-bottom: 4px;
+  }
+
+  .place small {
+    color: #666;
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* MAP */
+  #map {
+    flex: 1;
+  }
+
+  /* MODAL */
+  #modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.6);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    padding: 16px;
+  }
+
+  #modalContent {
+    width: min(420px, 100%);
+    background: #fff;
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 12px 40px rgba(0,0,0,.25);
+    animation: pop .15s ease;
+  }
+
+  @keyframes pop {
+    from { transform: scale(.96); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  #modalContent h3 {
+    margin: 0 0 10px;
+  }
+
+  #modalContent input,
+  #modalContent textarea {
+    width: 100%;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    margin-bottom: 10px;
+    font-family: inherit;
+    box-sizing: border-box;
+  }
+
+  #modalContent textarea {
+    min-height: 90px;
+    resize: vertical;
+  }
+
+  #modalBtns {
+    display: flex;
+    gap: 8px;
+  }
+
+  #modalBtns button {
+    flex: 1;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 0;
+    cursor: pointer;
+  }
+
+  #saveBtn { background: #1e88e5; color: #fff; }
+
+  /* ===== Dark mode styles ===== */
+  body.dark {
+    background: #0f1115;
+    color: #e6e6e6;
+  }
+
+  body.dark #sidebar {
+    background: #151922;
+    box-shadow: 2px 0 14px rgba(0,0,0,.35);
+  }
+
+  body.dark #brand { border-bottom: 1px solid rgba(255,255,255,.08); }
+  body.dark #brand span { color: rgba(255,255,255,.65); }
+
+  body.dark #searchBox input,
+  body.dark #modalContent input,
+  body.dark #modalContent textarea {
+    background: #0f1320;
+    border: 1px solid rgba(255,255,255,.12);
+    color: #e6e6e6;
+  }
+
+  body.dark #searchBox button { background: #3b82f6; }
+
+  body.dark #actions button {
+    background: rgba(255,255,255,.08);
+    color: #e6e6e6;
+  }
+
+  body.dark .place {
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.10);
+  }
+
+  body.dark .place:hover {
+    background: rgba(59,130,246,.18);
+  }
+
+  body.dark .place small { color: rgba(255,255,255,.70); }
+
+  body.dark #modalContent {
+    background: #151922;
+    color: #e6e6e6;
+  }
+
+  body.dark #modal {
+    background: rgba(0,0,0,.72);
+  }
+</style>
+</head>
+
+<body>
+
+<div id="app">
+  <!-- SIDEBAR -->
+  <div id="sidebar">
+    <div id="brand">
+      <img src="slsu-logo.png" alt="SLSU Logo">
+      <div>
+        <b>SLSU Tomas Oppus</b><br>
+        <span>Campus Map Guide</span>
+      </div>
+    </div>
+
+    <div id="searchBox">
+      <input id="q" placeholder="Search building...">
+      <button id="findBtn">Search</button>
+    </div>
+
+    <div id="actions">
+      <button id="locBtn">My Location</button>
+      <button id="resetBtn">Reset</button>
+      <button id="themeBtn">Dark Mode</button>
+    </div>
+
+    <div id="list"></div>
+  </div>
+
+  <!-- MAP -->
+  <div id="map"></div>
+</div>
+
+<!-- MODAL -->
+<div id="modal">
+  <div id="modalContent">
+    <h3>Edit Place</h3>
+    <input id="mName" placeholder="Place name">
+    <textarea id="mInfo" placeholder="Description / info"></textarea>
+    <input type="file" id="mImg" accept="image/*">
+    <div id="modalBtns">
+      <button id="saveBtn">Save</button>
+      <button id="cancelBtn">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+/* ================= CONFIG ================= */
+const campusCenter = [10.2506103, 124.9844512];
+const STORAGE_KEY = "slsu_tomas_oppus_places";
+const THEME_KEY = "slsu_theme_dark";
+
+/* ================= MAP ================= */
+const map = L.map("map").setView(campusCenter, 18);
+
+// Base layers: Normal + Satellite + Dark
+const normalMap = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  maxZoom: 20,
+  attribution: "&copy; OpenStreetMap contributors"
+});
+
+const satelliteMap = L.tileLayer(
+  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+  { maxZoom: 20, attribution: "Tiles © Esri" }
+);
+
+const darkMap = L.tileLayer(
+  "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+  { maxZoom: 20, attribution: "&copy; OpenStreetMap contributors &copy; CARTO" }
+);
+
+// Default base
+normalMap.addTo(map);
+
+// Layer selector control (top-right)
+const baseLayers = {
+  "Normal Map": normalMap,
+  "Satellite View": satelliteMap,
+  "Dark Map": darkMap
+};
+L.control.layers(baseLayers, null, { position: "topright" }).addTo(map);
+
+// Markers layer group
+const markerLayer = L.layerGroup().addTo(map);
+
+/* ================= STATE ================= */
+let places = [];
+let selectedIndex = null;
+let userMarker = null;
+
+/* ================= DOM ================= */
+const listEl = document.getElementById("list");
+const qEl = document.getElementById("q");
+const modalEl = document.getElementById("modal");
+const mNameEl = document.getElementById("mName");
+const mInfoEl = document.getElementById("mInfo");
+const mImgEl = document.getElementById("mImg");
+const themeBtn = document.getElementById("themeBtn");
+
+/* ================= STORAGE ================= */
+function savePlaces() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(places));
+}
+function loadPlaces() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)); }
+  catch { return null; }
+}
+
+/* ================= RENDER ================= */
+function render() {
+  markerLayer.clearLayers();
+  listEl.innerHTML = "";
+
+  places.forEach((p, i) => {
+    const marker = L.marker([p.lat, p.lng]).addTo(markerLayer);
+
+    const imgHtml = p.img
+      ? `<img src="${p.img}" style="width:100%;border-radius:10px;margin-top:6px;">`
+      : "";
+
+    marker.bindPopup(`
+      <b>${escapeHtml(p.name)}</b><br>
+      ${escapeHtml(p.info || "")}<br>
+      ${imgHtml}
+      <br><br>
+      <button onclick="openEdit(${i})">Edit</button>
+    `);
+
+    const card = document.createElement("div");
+    card.className = "place";
+    card.innerHTML = `
+      <b>${escapeHtml(p.name)}</b>
+      <small>${escapeHtml(p.info || "")}</small>
+    `;
+
+    card.onclick = () => {
+      map.flyTo([p.lat, p.lng], 19);
+      marker.openPopup();
+    };
+
+    listEl.appendChild(card);
+  });
+}
+
+
+/* ================= HELPERS ================= */
+function escapeHtml(str) {
+  return String(str || "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
+function openEdit(i) {
+  map.closePopup(); // critical fix for "black screen"
+  selectedIndex = i;
+  mNameEl.value = places[i].name || "";
+  mInfoEl.value = places[i].info || "";
+  mImgEl.value = "";
+  modalEl.style.display = "flex";
+}
+window.openEdit = openEdit;
+
+function closeModal() {
+  modalEl.style.display = "none";
+  selectedIndex = null;
+}
+
+/* ================= SEARCH ================= */
+document.getElementById("findBtn").onclick = () => {
+  const q = qEl.value.trim().toLowerCase();
+  if (!q) return;
+
+  const p = places.find(x => (x.name || "").toLowerCase().includes(q));
+  if (!p) return alert("Not found");
+
+  map.flyTo([p.lat, p.lng], 19);
+};
+
+/* ================= MY LOCATION ================= */
+document.getElementById("locBtn").onclick = () => {
+  if (!navigator.geolocation) return alert("Geolocation not supported");
+
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      const lat = pos.coords.latitude;
+      const lng = pos.coords.longitude;
+
+      if (userMarker) map.removeLayer(userMarker);
+      userMarker = L.circleMarker([lat, lng], {
+        radius: 8,
+        color: "#1e88e5",
+        fillColor: "#1e88e5",
+        fillOpacity: 1
+      }).addTo(map).bindPopup("You are here");
+
+      map.flyTo([lat, lng], 19);
+      userMarker.openPopup();
+    },
+    err => alert("Location error: " + err.message),
+    { enableHighAccuracy: true, timeout: 10000 }
+  );
+};
+
+/* ================= RESET VIEW ================= */
+document.getElementById("resetBtn").onclick = () => {
+  map.flyTo(campusCenter, 18);
+};
+
+/* ================= MODAL SAVE/CANCEL ================= */
+document.getElementById("cancelBtn").onclick = closeModal;
+
+document.getElementById("saveBtn").onclick = () => {
+  if (selectedIndex === null) return;
+
+  places[selectedIndex].name = mNameEl.value || "Unnamed";
+  places[selectedIndex].info = mInfoEl.value || "";
+
+  const file = mImgEl.files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      places[selectedIndex].img = reader.result;
+      savePlaces();
+      closeModal();
+      render();
+    };
+    reader.readAsDataURL(file);
+  } else {
+    savePlaces();
+    closeModal();
+    render();
+  }
+};
+
+modalEl.onclick = (e) => {
+  if (e.target === modalEl) closeModal();
+};
+
+/* ================= ADD PIN ================= */
+map.on("click", (e) => {
+  if (!confirm("Add new place here?")) return;
+
+  places.push({
+    name: "New Place",
+    info: "",
+    lat: e.latlng.lat,
+    lng: e.latlng.lng,
+    img: ""
+  });
+
+  savePlaces();
+  render();
+  openEdit(places.length - 1);
+});
+
+/* ================= DARK MODE ================= */
+function applyTheme(isDark) {
+  document.body.classList.toggle("dark", isDark);
+  themeBtn.textContent = isDark ? "Light Mode" : "Dark Mode";
+
+  // auto switch basemap when toggling theme
+  if (isDark) {
+    if (map.hasLayer(normalMap)) map.removeLayer(normalMap);
+    if (map.hasLayer(satelliteMap)) map.removeLayer(satelliteMap);
+    if (!map.hasLayer(darkMap)) darkMap.addTo(map);
+  } else {
+    if (map.hasLayer(darkMap)) map.removeLayer(darkMap);
+    if (!map.hasLayer(normalMap)) normalMap.addTo(map);
+  }
+}
+const savedTheme = localStorage.getItem(THEME_KEY);
+applyTheme(savedTheme === "1");
+
+themeBtn.onclick = () => {
+  const isDark = !document.body.classList.contains("dark");
+  localStorage.setItem(THEME_KEY, isDark ? "1" : "0");
+  applyTheme(isDark);
+};
+
+/* ================= INIT ================= */
+(async function init() {
+  const stored = loadPlaces();
+  if (stored && stored.length) {
+    places = stored;
+    render();
+  } else {
+    try {
+      const res = await fetch("buildings.json");
+      places = await res.json();
+      savePlaces();
+      render();
+    } catch {
+      places = [];
+      render();
+      alert("Run this with a local server (PWA needs it too): python -m http.server");
+    }
+  }
+})();
+
+/* ================= PWA: SERVICE WORKER REGISTER ================= */
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("service-worker.js")
+    .then(() => console.log("Service Worker registered"))
+    .catch(err => console.error("SW error", err));
+}
+</script>
+
+</body>
+</html>
